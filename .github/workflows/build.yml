@@ -1,0 +1,119 @@
+name: Build & Release ucon
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ucon-web-dist
+          path: web/dist
+
+  rust:
+    needs: web
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            target: macos
+            artifact: ucon-macos-arm64.zip
+          - os: windows-latest
+            target: windows
+            artifact: ucon-windows-x86_64.zip
+          - os: ubuntu-latest
+            target: linux
+            artifact: ucon-linux-x86_64.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: actions/download-artifact@v4
+        with:
+          name: ucon-web-dist
+          path: web/dist
+
+      - name: Install Linux WebKitGTK & GTK dependencies
+        if: matrix.target == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace
+
+      - name: Release Build
+        run: cargo build --release -p ucon-cli -p ucon-desktop
+
+      - name: Package macOS release
+        if: matrix.target == 'macos'
+        run: |
+          chmod +x scripts/bundle-macos.sh
+          ./scripts/bundle-macos.sh
+          codesign --verify --deep --strict ucon.app
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent ucon.app dist/${{ matrix.artifact }}
+
+      - name: Package Windows release
+        if: matrix.target == 'windows'
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist/stage/web | Out-Null
+          Copy-Item target/release/ucon-desktop.exe dist/stage/ucon-desktop.exe
+          Copy-Item target/release/ucon.exe dist/stage/ucon.exe
+          Copy-Item -Recurse web/dist/* dist/stage/web/
+          Compress-Archive -Path dist/stage/* -DestinationPath dist/${{ matrix.artifact }}
+
+      - name: Package Linux release
+        if: matrix.target == 'linux'
+        run: |
+          mkdir -p dist/stage/web
+          cp target/release/ucon-desktop dist/stage/ucon-desktop
+          cp target/release/ucon dist/stage/ucon
+          cp -R web/dist/. dist/stage/web/
+          tar -czf dist/${{ matrix.artifact }} -C dist/stage .
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ matrix.target }}
+          path: dist/${{ matrix.artifact }}
+
+  release:
+    needs: rust
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          merge-multiple: true
+          path: release-assets
+      - uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: release-assets/*
