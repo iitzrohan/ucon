@@ -8,6 +8,19 @@ An open-source, cross-platform **universal controller studio**, **CLI (`ucon`)**
 
 Built to bring full controller configuration, live telemetry, RGB customization, onboard macros, hardware shortcut guides, and safe firmware updates to **macOS, Linux, and Windows**—starting with deep **GameSir Cyclone 2** support alongside native **DualShock 4**, **DualSense**, and **generic HID gamepads**, including **multiple simultaneous controllers**.
 
+![ucon Overview — GameSir Cyclone 2](docs/screenshots/overview.png)
+
+<details>
+<summary><strong>More Screenshots</strong> (Sticks &amp; Triggers, 5-Zone RGB Studio, Hardware Shortcuts)</summary>
+
+| Sticks & Triggers | RGB & Power Studio |
+| :---: | :---: |
+| ![Sticks & Triggers](docs/screenshots/sticks.png) | ![RGB & Power](docs/screenshots/lighting.png) |
+
+![Hardware Shortcuts](docs/screenshots/shortcuts.png)
+
+</details>
+
 ---
 
 ## Highlights

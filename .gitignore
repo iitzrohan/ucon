@@ -9,6 +9,8 @@
 *.pkg
 *.zip
 *.tar.gz
+*.mp4
+*.mov
 
 # Web frontend & Cloudflare Worker artifacts
 /web/node_modules/
