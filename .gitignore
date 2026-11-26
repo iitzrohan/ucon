@@ -1,0 +1,33 @@
+# Rust build artifacts
+/target/
+**/*.rs.bk
+
+# macOS app bundle & distribution packages
+/ucon.app/
+/dist/
+*.dmg
+*.pkg
+*.zip
+*.tar.gz
+
+# Web frontend & Cloudflare Worker artifacts
+/web/node_modules/
+/web/dist/
+/web/.wrangler/
+/web/.vite/
+npm-debug.log*
+
+# Firmware dumps, vendor packages, and local backups (never commit)
+*.ufw
+*.bin
+*.bak
+*.log
+.env
+.env.*
+
+# OS & editor clutter
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

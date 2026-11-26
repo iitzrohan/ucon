@@ -1,0 +1,32 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/ucon-core",
+    "crates/ucon-bridge",
+    "crates/ucon-cli",
+    "crates/ucon-desktop",
+]
+
+[workspace.package]
+version = "0.4.0"
+edition = "2024"
+license = "MIT"
+authors = ["Rohan Thakur"]
+
+[workspace.dependencies]
+nusb = "0.1.14"
+futures-lite = "2.6"
+futures-util = "0.3"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+thiserror = "2.0"
+clap = { version = "4.5", features = ["derive"] }
+ureq = "3.0"
+md-5 = "0.10"
+chrono = "0.4"
+tokio = { version = "1.44", features = ["rt-multi-thread", "macros", "sync", "time", "net"] }
+axum = { version = "0.8", features = ["ws"] }
+tower-http = { version = "0.6", features = ["cors", "fs"] }
+base64 = "0.22"
+tao = "0.32"
+wry = "0.50"
