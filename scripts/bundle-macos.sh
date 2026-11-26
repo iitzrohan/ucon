@@ -13,11 +13,15 @@ if [[ "${1:-}" == "--offline" ]]; then
     CARGO_FLAGS+=("--offline")
 fi
 
-echo "==> Building ucon Web UI (web/dist)..."
-if [[ -x "${ROOT_DIR}/web/node_modules/.bin/vite" ]]; then
-    (cd "${ROOT_DIR}/web" && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vite build)
+if [[ "${SKIP_WEB_BUILD:-0}" == "1" ]] || { [[ -f "${ROOT_DIR}/web/dist/index.html" ]] && [[ ! -d "${ROOT_DIR}/web/node_modules" ]]; }; then
+    echo "==> Using pre-built ucon Web UI (web/dist)..."
 else
-    (cd "${ROOT_DIR}/web" && npm run build)
+    echo "==> Building ucon Web UI (web/dist)..."
+    if [[ -x "${ROOT_DIR}/web/node_modules/.bin/vite" ]]; then
+        (cd "${ROOT_DIR}/web" && ./node_modules/.bin/tsc --noEmit && ./node_modules/.bin/vite build)
+    else
+        (cd "${ROOT_DIR}/web" && npm run build)
+    fi
 fi
 
 echo "==> Building native Rust binaries (ucon-desktop, ucon CLI)..."

@@ -231,8 +231,10 @@ pub fn list_windows_hid_devices() -> Vec<DiscoveredDevice> {
         }
 
         let wide_slice: Vec<u16> = detail_buf[4..]
-            .chunks_exact(2)
-            .map(|c| u16::from_le_bytes([c[0], c[1]]))
+            .as_chunks::<2>()
+            .0
+            .iter()
+            .map(|c| u16::from_le_bytes(*c))
             .collect();
         let path_str = wide_to_string(&wide_slice);
 

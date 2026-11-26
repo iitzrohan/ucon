@@ -30,9 +30,11 @@ use std::time::Duration;
 use tokio::net::TcpListener;
 use tokio::sync::broadcast;
 use tower_http::services::{ServeDir, ServeFile};
+#[cfg(target_os = "macos")]
+use ucon_core::firmware::uboot::UbootError;
 use ucon_core::firmware::{
     cdn::{self, ConnectRelease},
-    uboot::{Br23Session, FlashReport, UbootDeviceInfo, UbootError, is_uboot_present},
+    uboot::{Br23Session, FlashReport, UbootDeviceInfo, is_uboot_present},
     ufw::UfwImage,
 };
 use ucon_core::lighting::LightProfile;
