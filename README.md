@@ -64,44 +64,90 @@ Built to bring full controller configuration, live telemetry, RGB customization,
 
 ## Quick Start
 
-### Prerequisites
-- [Rust](https://rustup.rs/) (stable toolchain, Edition 2024)
-- [Node.js](https://nodejs.org/) 20+
-- *(Optional, for auto-extracting `.ufw` packages from GameSir's installer)* `7z` — on macOS: `brew install p7zip`
+Download pre-built binaries from [**GitHub Releases**](https://github.com/iitzrohan/ucon/releases/latest), or expand your platform below to build from source.
 
-### Build & Run macOS Native App (`ucon.app`)
-```bash
-cd web && npm ci && cd ..
-./scripts/bundle-macos.sh
-open ucon.app
-```
+| Platform | Pre-built Release | Run |
+| :--- | :--- | :--- |
+| **macOS** (Apple Silicon) | `ucon-macos-arm64.zip` | Unzip, run `xattr -cr ucon.app`, open `ucon.app` |
+| **Windows** (x86_64) | `ucon-windows-x86_64.zip` | Unzip (keep `web/` next to exe), run `ucon-desktop.exe` |
+| **Linux** (x86_64) | `ucon-linux-x86_64.tar.gz` | Extract, add udev rule below, run `./ucon-desktop` |
 
-> **macOS Gatekeeper Note:** Pre-built releases are currently ad-hoc signed (not Apple-notarized). If macOS warns on first launch of a downloaded `.app`, run `xattr -cr ucon.app` or build locally from source with `./scripts/bundle-macos.sh`.
+<details>
+<summary><strong>macOS</strong> — Gatekeeper, firmware extraction &amp; build from source</summary>
 
-### CLI & Local Web Bridge
-```bash
-# Build the CLI
-cargo build --release -p ucon-cli
+- **Pre-built app:** Releases are ad-hoc signed (not Apple-notarized). If macOS warns on first launch, run `xattr -cr ucon.app` before opening.
+- **Optional (`.ufw` auto-extraction):** `brew install p7zip`
+- **Build from source** *(requires Rust + Node.js 20+)*:
+  ```bash
+  cd web && npm ci && cd ..
+  ./scripts/bundle-macos.sh
+  open ucon.app
+  ```
 
-# List all connected controllers with unique per-instance IDs
-./target/release/ucon list
+</details>
 
-# Inspect, monitor, or test rumble on a specific controller
-./target/release/ucon info
-./target/release/ucon --device 2 info
-./target/release/ucon --device 1 vibrate 180 180 --duration-ms 300
-./target/release/ucon --device 1 monitor
+<details>
+<summary><strong>Windows</strong> — Pre-built &amp; build from source</summary>
 
-# Launch the local multi-controller bridge + web studio in your browser
-./target/release/ucon serve --open
-```
+- **Pre-built app:** Extract `ucon-windows-x86_64.zip` and keep the `web/` folder in the same directory as `ucon-desktop.exe` and `ucon.exe`. Uses native Win32 `hid.dll`—no Zadig driver swap needed for normal configuration/telemetry.
+- **Optional (`.ufw` auto-extraction):** Install [7-Zip](https://www.7-zip.org/) and ensure `7z` is on `PATH`.
+- **Build from source** *(requires Rust, Node.js 20+, and WebView2 runtime)*:
+  ```powershell
+  cd web; npm ci; npm run build; cd ..
+  cargo build --release -p ucon-desktop -p ucon-cli
+  .\target\release\ucon-desktop.exe
+  ```
 
-### Cloudflare Workers Web UI (Optional)
-```bash
-cd web
-npm run cf:dev
-npm run cf:deploy
-```
+</details>
+
+<details>
+<summary><strong>Linux</strong> — udev permissions, WebKitGTK &amp; build from source</summary>
+
+- **Grant non-root HID/USB access** *(save as `/etc/udev/rules.d/99-ucon.rules`, then reload &amp; replug)*:
+  ```udev
+  # GameSir (3537), Sony DS4/DualSense (054c), JieLi BR23 UBOOT (4c4a)
+  SUBSYSTEM=="hidraw", ATTRS{idVendor}=="3537|054c", MODE="0660", TAG+="uaccess"
+  SUBSYSTEM=="usb", ATTR{idVendor}=="3537|054c|4c4a", MODE="0660", TAG+="uaccess"
+  ```
+  ```bash
+  sudo udevadm control --reload-rules && sudo udevadm trigger
+  ```
+- **Desktop runtime / build deps** *(Ubuntu/Debian)*:
+  ```bash
+  sudo apt install libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev p7zip-full
+  ```
+- **Build from source** *(requires Rust + Node.js 20+)*:
+  ```bash
+  cd web && npm ci && npm run build && cd ..
+  cargo build --release -p ucon-desktop -p ucon-cli
+  ./target/release/ucon-desktop
+  ```
+
+</details>
+
+<details>
+<summary><strong>Web UI &amp; CLI</strong> — Browser studio, WebHID, Cloudflare Workers &amp; CLI</summary>
+
+- **Local Bridge + Browser UI** *(works in any browser across macOS, Windows, Linux)*:
+  ```bash
+  ucon serve --open
+  ```
+- **Direct Web UI / WebHID** *(Chrome/Edge on Windows &amp; Linux can connect over WebHID without the local bridge; preview mode works everywhere)*:
+  ```bash
+  cd web && npm ci
+  npm run dev          # local Vite dev server
+  npm run cf:deploy    # deploy static app + worker to Cloudflare Workers
+  ```
+- **Multi-Controller CLI:**
+  ```bash
+  ucon list                                     # list all connected controllers & IDs
+  ucon info                                     # inspect active controller
+  ucon --device 2 info                          # target a second controller by index or ID
+  ucon --device 1 vibrate 180 180 --duration-ms 300
+  ucon --device 1 monitor                       # live terminal telemetry stream
+  ```
+
+</details>
 
 ---
 
