@@ -1,0 +1,17 @@
+[package]
+name = "ucon-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "ucon"
+path = "src/main.rs"
+
+[dependencies]
+ucon-core = { path = "../ucon-core" }
+ucon-bridge = { path = "../ucon-bridge" }
+clap.workspace = true
+serde_json.workspace = true
+chrono.workspace = true
+tokio.workspace = true

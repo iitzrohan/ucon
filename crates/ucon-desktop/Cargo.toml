@@ -1,0 +1,11 @@
+[package]
+name = "ucon-desktop"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+ucon-bridge = { path = "../ucon-bridge" }
+tokio.workspace = true
+tao.workspace = true
+wry.workspace = true
